@@ -16,7 +16,7 @@ describe Bucky::Core::TestCore::TestManager do
   end
 
   describe '#run' do
-    let(:tm) { Bucky::Core::TestCore::TestManager.new(re_test_count: re_test_count) }
+    let(:tm) { Bucky::Core::TestCore::TestManager.new(re_test_count:) }
 
     describe '@re_test_count: run untill max round' do
       context '@re_test_count is 1' do
@@ -51,7 +51,7 @@ describe Bucky::Core::TestCore::TestManager do
   end
 
   describe '#rerun' do
-    let(:tm) { Bucky::Core::TestCore::TestManager.new(re_test_count: re_test_count, job: rerun_job_id) }
+    let(:tm) { Bucky::Core::TestCore::TestManager.new(re_test_count:, job: rerun_job_id) }
     before do
       allow(tdo).to receive(:get_last_round_from_job_id)
       allow(tdo).to receive(:update_job_record)
