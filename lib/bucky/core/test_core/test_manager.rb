@@ -111,47 +111,27 @@ module Bucky
         end
 
         def run
-          puts "DEBUG: Starting test execution for job #{$job_id}"
-          begin
-            execute_test
-            puts "DEBUG: Test execution completed for job #{$job_id}"
-          rescue => e
-            puts "DEBUG: Exception during test execution: #{e.message}"
-            puts "DEBUG: Backtrace: #{e.backtrace.join("\n")}"
-            raise
-          ensure
-            # Update job record with end_time and duration when test completes
-            puts "DEBUG: Updating job record for job #{$job_id}"
-            @end_time = Time.now
-            @duration = @end_time - @start_time
-            @tdo.update_job_record($job_id, @end_time, @duration)
-            puts "DEBUG: Job record updated successfully for job #{$job_id}"
-          end
+          execute_test
+
+          # Update job record with end_time and duration when test completes
+          @end_time = Time.now
+          @duration = @end_time - @start_time
+          @tdo.update_job_record($job_id, @end_time, @duration)
         end
 
         # Rerun by job id
         def rerun
-          puts "DEBUG: Starting test rerun for job #{$job_id}"
-          begin
-            rerun_job_id = @test_cond[:job]
-            $round = @tdo.get_last_round_from_job_id(rerun_job_id)
-            @test_cond[:re_test_cond] = @tdo.get_ng_test_cases_at_last_execution(
-              is_error: 1, job_id: rerun_job_id, round: $round
-            )
-            execute_test
-            puts "DEBUG: Test rerun completed for job #{$job_id}"
-          rescue => e
-            puts "DEBUG: Exception during test rerun: #{e.message}"
-            puts "DEBUG: Backtrace: #{e.backtrace.join("\n")}"
-            raise
-          ensure
-            # Update job record with end_time and duration when test completes
-            puts "DEBUG: Updating job record for rerun job #{$job_id}"
-            @end_time = Time.now
-            @duration = @end_time - @start_time
-            @tdo.update_job_record($job_id, @end_time, @duration)
-            puts "DEBUG: Job record updated successfully for rerun job #{$job_id}"
-          end
+          rerun_job_id = @test_cond[:job]
+          $round = @tdo.get_last_round_from_job_id(rerun_job_id)
+          @test_cond[:re_test_cond] = @tdo.get_ng_test_cases_at_last_execution(
+            is_error: 1, job_id: rerun_job_id, round: $round
+          )
+          execute_test
+
+          # Update job record with end_time and duration when test completes
+          @end_time = Time.now
+          @duration = @end_time - @start_time
+          @tdo.update_job_record($job_id, @end_time, @duration)
         end
 
         private
